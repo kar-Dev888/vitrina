@@ -1,0 +1,47 @@
+{
+  "sites": [
+    {
+      "t": "Доставка Mon Tresor",
+      "u": "https://montresor.ru/delivery",
+      "d": "",
+      "sec": 18,
+      "s": "60 минут по Йошкар-Оле · бонусы LoCard",
+      "r": "Банкет до 120 гостей",
+      "r2": "Свадьбы · корпоративы · юбилеи",
+      "rSec": 8
+    },
+    {
+      "t": "Банкетные залы",
+      "u": "https://banquetyola.ru",
+      "d": "",
+      "sec": 18,
+      "s": "Три зала · до 30 и до 120 гостей",
+      "r": "Доставка за 60 минут",
+      "r2": "Бесплатно от 5 000 ₽ — на сайте дешевле",
+      "rSec": 8
+    }
+  ],
+  "extras": [
+    {
+      "t": "Оставить заявку",
+      "u": "https://wa.me/79027397407"
+    },
+    {
+      "t": "Событие / акция",
+      "u": "https://montresor.ru/delivery"
+    }
+  ],
+  "promo": "Коснитесь экрана — доставка или банкет",
+  "promoSec": 12,
+  "idleSec": 45,
+  "reloadMin": 5,
+  "remarkBg": "linear-gradient(135deg,#2b1a0f 0%,#3d2a16 55%,#5a3d20 100%)",
+  "remarkFg": "#fff6e8",
+  "remarkAccent": "#efb454",
+  "promoBg": "linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#274768 100%)",
+  "promoFg": "#eef6fb",
+  "promoAccent": "#6ad0ff",
+  "slideBg": "linear-gradient(135deg,#14171d 0%,#1e232b 70%)",
+  "slideFg": "#f2f4f7",
+  "slideAccent": "#9fb0c4"
+}

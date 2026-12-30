@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Экран-витрина</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;
+    font-family:system-ui,-apple-system,Arial,sans-serif}
+  :root{
+    --rbg:linear-gradient(135deg,#2b1a0f 0%,#3d2a16 55%,#5a3d20 100%);
+    --rfg:#fff6e8; --racc:#efb454;
+    --pbg:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#274768 100%);
+    --pfg:#eef6fb; --pacc:#6ad0ff;
+    --sbg:linear-gradient(135deg,#14171d 0%,#1e232b 70%);
+    --sfg:#f2f4f7; --sacc:#9fb0c4;
+    --cardw:min(760px,92vw);
+  }
+  #playerEl,#slide,#promo,#remark{position:fixed;inset:0}
+  video{width:100%;height:100%;object-fit:cover}
+  #slide{display:none;align-items:center;justify-content:center;padding:6vw;
+    background:var(--sbg)}
+  #slide .s-card{width:var(--cardw);max-width:94vw;margin:auto;text-align:center;
+    padding:9vh 6vw 7vh;box-sizing:border-box;border-radius:26px;
+    background:var(--sbg);border:1px solid var(--sacc);box-shadow:0 28px 70px rgba(0,0,0,.55);
+    animation:rise .5s ease both}
+  #slide .t{font-size:clamp(34px,6.8vw,96px);font-weight:800;line-height:1.15;color:var(--sfg)}
+  #slide .s{font-size:clamp(20px,3.8vw,42px);opacity:.82;margin-top:14px;color:var(--sfg)}
+  #promo{display:none;align-items:center;justify-content:center;padding:6vw}
+  #remark{display:none;align-items:center;justify-content:center;padding:6vw}
+  .card{width:var(--cardw);max-width:94vw;margin:auto;text-align:center;
+    padding:8vh 6vw 7vh;box-sizing:border-box;border-radius:26px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);animation:rise .5s ease both;
+    display:flex;flex-direction:column;align-items:center}
+  #promo .card{background:var(--pbg);border:1px solid var(--pacc)}
+  #remark .card{background:var(--rbg);border:1px solid var(--racc)}
+  .card .bar{width:74px;height:5px;border-radius:3px;margin-bottom:5vh}
+  #promo .bar{background:var(--pacc);animation:pulse 2s ease-in-out infinite}
+  #remark .bar{background:var(--racc);animation:pulse 2s ease-in-out infinite}
+  .card .l1{font-size:clamp(32px,6.6vw,92px);font-weight:800;line-height:1.2;color:var(--rfg)}
+  #promo .l1{color:var(--pfg)}
+  .card .l2{font-size:clamp(22px,4.2vw,46px);font-weight:500;line-height:1.3;color:var(--rfg);
+    opacity:.9;margin-top:10px}
+  #promo .l2{color:var(--pfg)}
+  #overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;background:rgba(8,12,20,.84);padding:5vw 4vw;z-index:20;
+    backdrop-filter:blur(4px)}
+  #overlayTitle{font-size:clamp(24px,4.6vw,58px);font-weight:800;text-align:center;
+    margin-bottom:5vh}
+  #tilesBox{display:grid;grid-template-columns:repeat(2,1fr);gap:3.4vw;width:100%;
+    max-width:780px}
+  .tile{background:#fff;color:#111;border-radius:18px;min-height:19vh;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:14px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.35);
+    transition:transform .12s ease}
+  .tile:active{transform:scale(.96)}
+  .tile .n{font-size:clamp(20px,3.7vw,40px);font-weight:700}
+  .tile .d{font-size:clamp(15px,2.4vw,26px);opacity:.72;margin-top:8px}
+  .hint{position:fixed;left:6vw;right:6vw;bottom:3vh;text-align:center;
+    font-size:clamp(15px,2.3vw,25px);opacity:.72;z-index:5}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:.9}50%{opacity:.35}}
+</style>
+</head>
+<body>
+<video id="playerEl" muted playsinline></video>
+<div id="slide"><div class="s-card"><div class="t" id="slideTitle"></div><div class="s" id="slideSub"></div></div></div>
+<div id="promo"><div class="card"><div class="bar"></div><div class="l1" id="promoText"></div></div></div>
+<div id="remark"><div class="card"><div class="bar"></div><div class="l1" id="remarkText"></div><div class="l2" id="remarkText2"></div></div></div>
+<div id="overlay"><div id="overlayTitle">Выберите, что посмотреть</div><div id="tilesBox"></div></div>
+<div class="hint" id="hintText">Коснитесь экрана в любом месте — откроется меню</div>
+<script>
+"use strict";
+window.KIOSK = {
+  sites: [
+    {t:"Доставка Mon Tresor", u:"https://montresor.ru/delivery", d:"", sec:18, s:"60 минут по Йошкар-Оле · бонусы LoCard",
+     r:"Банкет до 120 гостей", r2:"Свадьбы · корпоративы · юбилеи", rSec:8},
+    {t:"Банкетные залы", u:"https://banquetyola.ru", d:"", sec:18, s:"Три зала · до 30 и до 120 гостей",
+     r:"Доставка за 60 минут", r2:"Бесплатно от 5 000 ₽ — на сайте дешевле", rSec:8}
+  ],
+  extras: [
+    {t:"Оставить заявку", u:"https://wa.me/79027397407"},
+    {t:"Событие / акция", u:"https://montresor.ru/delivery"}
+  ],
+  promo:"Коснитесь экрана — доставка или банкет",
+  promoSec:12, idleSec:45, reloadMin:5,
+  remarkBg:"", remarkFg:"", remarkAccent:"",
+  promoBg:"", promoFg:"", promoAccent:"",
+  slideBg:"", slideFg:"", slideAccent:""
+};
+(function(){
+  var cfg = window.KIOSK;
+  var idx = 0, idleTimer = null, promoTimer = null, remarkTimer = null, slideTimer = null,
+      overlayOpen = false, built = false;
+  var player = document.getElementById("playerEl");
+  var slide = document.getElementById("slide");
+  var slideTitle = document.getElementById("slideTitle");
+  var slideSub = document.getElementById("slideSub");
+  var promo = document.getElementById("promo");
+  var promoText = document.getElementById("promoText");
+  var remark = document.getElementById("remark");
+  var remarkText = document.getElementById("remarkText");
+  var remarkText2 = document.getElementById("remarkText2");
+  var overlay = document.getElementById("overlay");
+  var overlayTitle = document.getElementById("overlayTitle");
+  var tilesBox = document.getElementById("tilesBox");
+  var hintText = document.getElementById("hintText");
+  var root = document.documentElement.style;
+  var STYLE_KEYS = ["remarkBg","remarkFg","remarkAccent","promoBg","promoFg","promoAccent",
+                    "slideBg","slideFg","slideAccent"];
+  function applyStyles(){
+    var map = {remarkBg:"--rbg", remarkFg:"--rfg", remarkAccent:"--racc",
+               promoBg:"--pbg", promoFg:"--pfg", promoAccent:"--pacc",
+               slideBg:"--sbg", slideFg:"--sfg", slideAccent:"--sacc"};
+    for (var i = 0; i < STYLE_KEYS.length; i++){
+      var k = STYLE_KEYS[i], v = cfg[k];
+      if (v){ root.setProperty(map[k], v); }
+    }
+  }
+  function elHide(e){ e.style.display = "none"; }
+  function elShow(e, v){ e.style.display = v; }
+  function clearLoopTimers(){ clearTimeout(promoTimer); clearTimeout(remarkTimer); clearTimeout(slideTimer); }
+  function resetIdle(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(goBackToLoop, cfg.idleSec * 1000);
+  }
+  function goBackToLoop(){
+    clearLoopTimers();
+    if (overlayOpen){ elHide(overlay); overlayOpen = false; }
+    elHide(promo); elHide(remark); elHide(slide); elHide(player);
+    playSafe(idx);
+    hintText.textContent = "Коснитесь экрана в любом месте — откроется меню";
+  }
+  function playSafe(i){
+    clearLoopTimers();
+    if (i < 0 || i >= cfg.sites.length){ i = 0; }
+    idx = i;
+    elHide(promo); elHide(remark); elHide(slide); elHide(player);
+    var s = cfg.sites[i];
+    if (s.d){
+      if (player.getAttribute("data-src") !== s.d){
+        player.setAttribute("data-src", s.d);
+        player.src = s.d;
+      }
+      elShow(player, "block");
+      var pr = player.play();
+      if (pr && pr.catch){ pr.catch(function(){}); }
+    } else {
+      slideTitle.textContent = s.t;
+      slideSub.textContent = s.s || "";
+      elShow(slide, "flex");
+      slideTimer = setTimeout(nextItem, (s.sec || 18) * 1000);
+    }
+  }
+  function nextItem(){
+    clearLoopTimers();
+    var cur = cfg.sites[idx] || {};
+    if (cur.r){
+      elHide(player); elHide(slide); elHide(promo);
+      remarkText.textContent = cur.r || "";
+      remarkText2.textContent = cur.r2 || "";
+      remarkText2.style.display = cur.r2 ? "block" : "none";
+      elShow(remark, "flex");
+      remarkTimer = setTimeout(function(){
+        var ni = idx + 1;
+        if (ni < cfg.sites.length){ playSafe(ni); } else { showPromoOrLoop(); }
+      }, (cur.rSec || 8) * 1000);
+      return;
+    }
+    if (idx + 1 < cfg.sites.length){ playSafe(idx + 1); }
+    else { showPromoOrLoop(); }
+  }
+  function showPromoOrLoop(){
+    elHide(player); elHide(slide); elHide(remark);
+    if (!cfg.promo){ playSafe(0); return; }
+    promoText.textContent = cfg.promo;
+    elShow(promo, "flex");
+    promoTimer = setTimeout(function(){ playSafe(0); }, (cfg.promoSec || 12) * 1000);
+  }
+  function buildTiles(){
+    if (built){ return; }
+    built = true;
+    var all = (cfg.sites || []).concat(cfg.extras || []);
+    tilesBox.innerHTML = "";
+    for (var i = 0; i < all.length; i++){
+      var it = all[i];
+      var tile = document.createElement("div");
+      tile.className = "tile";
+      var name = document.createElement("div");
+      name.className = "n";
+      name.textContent = it.t || "Сайт";
+      var desc = document.createElement("div");
+      desc.className = "d";
+      desc.textContent = it.s || "";
+      tile.appendChild(name); tile.appendChild(desc);
+      tile.addEventListener("click", function(ev){
+        window.location.href = this.u;
+        ev.stopPropagation();
+      }.bind(it));
+      tilesBox.appendChild(tile);
+    }
+  }
+  function showOverlay(){
+    buildTiles();
+    clearLoopTimers();
+    elHide(player); elHide(slide); elHide(promo); elHide(remark);
+    overlayTitle.textContent = "Выберите, что посмотреть";
+    elShow(overlay, "flex");
+    overlayOpen = true;
+    hintText.textContent = "Нажмите кнопку — откроется сайт. Тап мимо кнопок — вернёт петлю";
+    resetIdle();
+  }
+  function hideOverlay(){
+    elHide(overlay);
+    overlayOpen = false;
+    hintText.textContent = "Коснитесь экрана в любом месте — откроется меню";
+  }
+  function onTap(){
+    resetIdle();
+    if (!overlayOpen){ showOverlay(); }
+    else {
+      hideOverlay();
+      elShow(player, "block");
+      playSafe(idx);
+    }
+  }
+  document.addEventListener("click", onTap);
+  document.addEventListener("touchstart", function(){ onTap(); }, {passive:true});
+  player.addEventListener("ended", nextItem);
+  player.addEventListener("error", function(){ clearLoopTimers(); setTimeout(nextItem, 3000); });
+  function refreshConfig(){
+    fetch("content.json?v=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(js){
+        if (js && Array.isArray(js.sites) && js.sites.length){
+          cfg.sites = js.sites;
+          cfg.extras = Array.isArray(js.extras) ? js.extras : cfg.extras;
+          if (typeof js.promo === "string"){ cfg.promo = js.promo; }
+          if (js.promoSec) { cfg.promoSec = js.promoSec; }
+          if (js.idleSec)  { cfg.idleSec = js.idleSec; }
+          if (js.reloadMin){ cfg.reloadMin = js.reloadMin; }
+          for (var i = 0; i < STYLE_KEYS.length; i++){
+            var k = STYLE_KEYS[i];
+            if (js[k]){ cfg[k] = js[k]; }
+          }
+          applyStyles();
+          built = false;
+        }
+      })
+      .catch(function(){});
+  }
+  applyStyles();
+  refreshConfig();
+  setInterval(refreshConfig, cfg.reloadMin * 60000);
+  playSafe(0);
+  resetIdle();
+})();
+</script>
+</body>
+</html>
